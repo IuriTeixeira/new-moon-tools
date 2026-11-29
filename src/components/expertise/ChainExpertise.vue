@@ -72,7 +72,7 @@ watch(() => [props.expertise, props.selection], async ([newExp]) => {
   const allSkillIds = newExp.breakpoints.flatMap(b => b.skills || []);
   const uniqueSkillIds = [...new Set(allSkillIds)];
   const fetchedSkills = await Promise.all(uniqueSkillIds.map(id => skillService.get(id)));
-  
+
   const skillMap = new Map();
   fetchedSkills.filter(Boolean).forEach(skill => {
     skillMap.set(Number(skill.id), skill);
@@ -183,18 +183,20 @@ async function maxSingles() {
       <div class="card-content" v-if="isExpanded">
         <p>{{ expertise.description }}</p>
         <table>
-          <tr>
-            <th>Expertise</th>
-            <th>Minimum</th>
-            <th>Percentage</th>
-            <th>Computed</th>
-          </tr>
-          <tr v-for="expItem in lookup" :key="expItem.id">
-            <th>{{ expItem.name }}</th>
-            <td>{{ classRank(expItem.required) }}</td>
-            <td>{{ toPercent(expItem.percentage) }}</td>
-            <td>{{ classRank(expItem.calculated) }}</td>
-          </tr>
+          <tbody>
+            <tr>
+              <th>Expertise</th>
+              <th>Minimum</th>
+              <th>Percentage</th>
+              <th>Computed</th>
+            </tr>
+            <tr v-for="expItem in lookup" :key="expItem.id">
+              <th>{{ expItem.name }}</th>
+              <td>{{ classRank(expItem.required) }}</td>
+              <td>{{ toPercent(expItem.percentage) }}</td>
+              <td>{{ classRank(expItem.calculated) }}</td>
+            </tr>
+          </tbody>
         </table>
         <span class="subtitle">Unlocked Skills</span>
         <div class="skill-summary">
