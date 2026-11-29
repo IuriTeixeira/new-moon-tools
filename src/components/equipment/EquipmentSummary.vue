@@ -70,29 +70,118 @@ const wikiLink = computed(() => {
 					</div>
 				</th>
 			</tr>
-			<!-- FIXED: Wrapped the inner table in a td spanning all columns -->
 			<tr class="content" v-if="isExpanded">
 				<td colspan="100%" style="padding: 0;">
 					<table class="table inner-bordered-table is-striped is-fullwidth">
 						<tbody>
 							<tr>
-								<th align="center" class="table-header">Description</th>
 								<th align="center" class="table-header">S1</th>
 								<th align="center" class="table-header">S2</th>
 								<th align="center" class="table-header">S3</th>
 							</tr>
 							<tr>
-								<td width="25em">
-									{{ equipment.description }}
-								</td>
-								<td width="25em">
+								<td width="40%">
 									<S1 :s1=equipment.S1 />
 								</td>
-								<td width="25em">
+								<td width="30%">
 									<S2 :s2="equipment.S2" :equipType="equipment.equipType" />
 								</td>
-								<td width="25em">
+								<td width="30%">
 									<S3 v-if="typeof (equipment.S3) === 'object'" :s3="equipment.S3" />
+								</td>
+							</tr>
+							<tr>
+								<th align="center" class="table-header">
+									DESCRIPTION
+								</th>
+								<th colspan="100%" align="center" class="table-header">
+									ITEM FLAGS
+								</th>
+							</tr>
+							<tr>
+								<td>
+									{{ equipment.description }}
+								</td>
+								<td colspan="100%">
+									<table class="table inner-bordered-table is-striped is-fullwidth">
+										<colgroup>
+											<col style="width: 16.6667%;">
+											<col style="width: 16.6667%;">
+											<col style="width: 16.6667%;">
+											<col style="width: 25%;">
+											<col style="width: 25%;">
+										</colgroup>
+										<tbody>
+											<tr>
+												<th align="center" class="table-header">
+													Trade
+												</th>
+												<th align="center" class="table-header">
+													Bazaar
+												</th>
+												<th align="center" class="table-header">
+													Sell
+												</th>
+												<th align="center" class="table-header">
+													Discard
+												</th>
+												<th align="center" class="table-header">
+													Depository
+												</th>
+											</tr>
+											<tr>
+												<td align="center">
+													{{ equipment.flags.trade ? 'O' : 'X' }}
+												</td>
+												<td align="center">
+													{{ equipment.flags.bazaar ? 'O' : 'X' }}
+												</td>
+												<td align="center">
+													{{ equipment.flags.sell ? 'O' : 'X' }}
+												</td>
+												<td align="center">
+													{{ equipment.flags.discard ? 'O' : 'X' }}
+												</td>
+												<td align="center">
+													{{ equipment.flags.store ? 'O' : 'X' }}
+												</td>
+											</tr>
+											<tr>
+												<th align="center" class="table-header">
+													Cash Item
+												</th>
+												<th align="center" class="table-header">
+													Repair
+												</th>
+												<th align="center" class="table-header">
+													Tarot
+												</th>
+												<th align="center" class="table-header">
+													Soulstone
+												</th>
+												<th align="center" class="table-header">
+													Spiritual Infusion
+												</th>
+											</tr>
+											<tr>
+												<td align="center">
+													{{ equipment.flags.premiumCurrency ? 'O' : 'X' }}
+												</td>
+												<td align="center">
+													{{ equipment.flags.repair ? 'O' : 'X' }}
+												</td>
+												<td align="center">
+													{{ equipment.flags.tarot ? 'O' : 'X' }}
+												</td>
+												<td align="center">
+													{{ equipment.flags.soulstone ? 'O' : 'X' }}
+												</td>
+												<td align="center">
+													{{ !equipment.flags.spiritualInfusion ? 'O' : 'X' }}
+												</td>
+											</tr>
+										</tbody>
+									</table>
 								</td>
 							</tr>
 						</tbody>
@@ -112,7 +201,8 @@ const wikiLink = computed(() => {
 /* Target all header and body cells except the last column */
 .inner-bordered-table th:not(:last-child),
 .inner-bordered-table td:not(:last-child) {
-	border-right: 1px solid rgba(255, 255, 255, 0.15) !important; /* Semi-transparent white line for dark themes */
+	border-right: 1px solid rgba(255, 255, 255, 0.15) !important;
+	/* Semi-transparent white line for dark themes */
 }
 
 .media {
@@ -125,7 +215,7 @@ const wikiLink = computed(() => {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
-	margin-left: auto; 
+	margin-left: auto;
 	text-align: left;
 }
 
