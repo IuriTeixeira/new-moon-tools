@@ -10,7 +10,7 @@
                 <div class="media-content">
                     <p class="title is-5">{{ skill.name }}</p>
                     <div v-if="skill.nameNO !== ''"
-                        class="subtitle is-7 expertise-requirement is-flex is-align-items-center">
+                        class="subtitle is-7 is-flex is-align-items-center">
                         <figure class="image is-36x36 m-0">
                             <img :src="'./img/NO_icon.png'" alt="New Order" class="is-square">
                         </figure>
@@ -39,14 +39,17 @@
                 {{ skill.description }}
             </div>
             <br />
-            <div v-if="info.expertise" class="expertise-requirement subtitle is-7">
+            <div v-if="info.expertise" class="skill-extra-info subtitle is-7">
                 <strong>Required Expertise:</strong> {{ info.expertise }}
             </div>
-            <div class="expertise-requirement subtitle is-7">
+            <div class="skill-extra-info subtitle is-7">
                 <strong>Expertise Category:</strong> {{ info.expertCategory }}
             </div>
-            <div class="expertise-requirement subtitle is-7">
+            <div class="skill-extra-info subtitle is-7">
                 <strong>Digitalization Requirement:</strong> {{ info.digi_restrict ? "Impossible" : info.digi_weapon_requirement }}
+            </div>
+            <div class="skill-extra-info subtitle is-7">
+                <strong>Inheritance Restriction:</strong> {{ info.inheritanceRestriction }}
             </div>
         </div>
     </div>
@@ -195,7 +198,9 @@ const info = computed(() => {
         case "LONG_RANGE": digi_weapon_requirement = "Ranged Weapon"; break;
     }
 
-    return { family, expertise: expertiseStr, expertCategory, body, digi_restrict, digi_weapon_requirement };
+    const inheritanceRestriction = props.skill.inheritanceRestriction
+
+    return { family, expertise: expertiseStr, expertCategory, body, digi_restrict, digi_weapon_requirement, inheritanceRestriction };
 });
 </script>
 
