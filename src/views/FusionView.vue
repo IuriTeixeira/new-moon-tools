@@ -176,7 +176,7 @@ function handleImageError(event) {
                                         <span
                                             v-if="
                                                 (demon.nameNO !== '' && demon.name !== demon.nameNO) || (demon.titleNO !== '' && demon.title !== demon.titleNO)"
-                                            class="subtitle is-7 expertise-requirement is-flex is-align-items-center"
+                                            class="subtitle is-7 is-flex is-align-items-center"
                                             style="gap: 0.5rem;">
                                             <figure class="image m-0">
                                                 <img :src="'./img/NO_icon.png'" alt="New Order" class="is-square">
