@@ -7,8 +7,9 @@ let loadPromise = null;
 async function loadFeatures() {
     if (cachedFeatures) return cachedFeatures;
 
+    // Deduplicate concurrent requests so fetch only happens ONCE
     if (!loadPromise) {
-        loadPromise = fetch('/data/features.json')
+        loadPromise = fetch('/data/skills.json')
             .then(res => res.json())
             .then(data => {
                 cachedFeatures = data;
