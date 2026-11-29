@@ -1,8 +1,14 @@
-import _ from 'lodash'
+import _ from 'lodash';
+
+const TARGET_FAMILY = 'Demonic Feature';
 
 let cachedFeatures = null;
 let cachedMap = null;
 let loadPromise = null;
+
+function isDemonicFeature(item) {
+    return item && item.family === TARGET_FAMILY;
+}
 
 async function loadFeatures() {
     if (cachedFeatures) return cachedFeatures;
@@ -12,9 +18,10 @@ async function loadFeatures() {
         loadPromise = fetch('/data/skills.json')
             .then(res => res.json())
             .then(data => {
-                cachedFeatures = data;
-                cachedMap = new Map(data.map(f => [Number(f.id), f]));
-                return data;
+                const filtered = Array.isArray(data) ? data.filter(isDemonicFeature) : [];
+                cachedFeatures = filtered;
+                cachedMap = new Map(filtered.map(f => [Number(f.id), f]));
+                return filtered;
             });
     }
     return loadPromise;
@@ -35,14 +42,14 @@ export default {
             return (
                 (item.name && item.name.toLowerCase() == name.toLowerCase()) ||
                 (item.nameNO && item.nameNO.toLowerCase() == name.toLowerCase())
-            )
+            );
         }) || null;
     },
 
     async all() {
         const storage = await loadFeatures();
         return storage.filter(function (item) {
-            return item.family === "Demonic Feature" && item.name && !item.name.includes("Debug");
+            return item.name && !item.name.includes('Debug');
         });
     },
 
@@ -52,14 +59,12 @@ export default {
             return storage.filter(function (feat) {
                 return feat.name != null
                     && feat.name.length > 0
-                    &&
-                    (
+                    && (
                         feat.name.toLowerCase().includes(name.toLowerCase())
-                        ||
-                        (feat.nameNO && feat.nameNO.toLowerCase().includes(name.toLowerCase()))
-                    )
+                        || (feat.nameNO && feat.nameNO.toLowerCase().includes(name.toLowerCase()))
+                    );
             });
         }
         return [];
     },
-}
+};
