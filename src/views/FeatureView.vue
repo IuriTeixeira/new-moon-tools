@@ -165,8 +165,8 @@ const featureDemons = computed(() => {
                     <div class="column is-one-fifth">
                         <div class="field">
                             <label class="label">Search:</label>
-                            <o-field>
-                                <o-input v-model="filterByFeatureName" @input="onInput"
+                            <o-field expanded>
+                                <o-input expanded v-model="filterByFeatureName" @input="onInput"
                                     placeholder="Search by Feature Name..."></o-input>
                             </o-field>
                         </div>
