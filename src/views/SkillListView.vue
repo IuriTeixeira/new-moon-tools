@@ -89,15 +89,15 @@ const onInput = debounce(() => {
 
 async function findSkills() {
     const query = filterBySkillName.value?.toLowerCase().trim();
-
-    if (!query || query.length < 3) {
+    
+    if (!query || query.length < 1) {
         results.value = [];
         return;
     }
 
     // Search locally against the pre-filtered computed list
     results.value = allSkills.value.filter(skill =>
-        skill.name?.toLowerCase().includes(query) || skill.nameNO?.toLowerCase().includes(query)
+        skill.name?.toLowerCase().includes(query) || skill.nameNO?.toLowerCase().includes(query) || String(skill.id).toLowerCase().includes(query)
     );
 }
 
@@ -124,7 +124,7 @@ const availableValues = computed(() => {
 
 // Filtered skills
 const filteredSkills = computed(() => {
-    if (filterBySkillName.value.length >= 3) {
+    if (filterBySkillName.value.length >= 1) {
         return results.value;
     }
 
@@ -249,12 +249,12 @@ const filterSource = [
                 <!-- Filter Row -->
                 <div class="columns is-variable is-4">
                     <!--Search Field-->
-                    <div class="column is-one-fifth">
+                    <div class="column is-one-fourth">
                         <div class="field">
                             <label class="label">Search:</label>
-                            <o-field>
-                                <o-input v-model="filterBySkillName" @input="onInput"
-                                    placeholder="Search by Skill Name..."></o-input>
+                            <o-field expanded>
+                                <o-input expanded v-model="filterBySkillName" @input="onInput"
+                                    placeholder="Search by Skill Name or ID..."></o-input>
                             </o-field>
                         </div>
                     </div>
