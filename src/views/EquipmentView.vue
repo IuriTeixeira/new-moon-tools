@@ -49,14 +49,23 @@ const allEquipment = computed(() => {
 });
 
 // Search field stuff
-const onInput = debounce(() => {
+const debouncedSearch = debounce(() => {
     findEquipment();
 }, 500);
+
+function onInput() {
+    if (!filterByEquipName.value.trim()) {
+        debouncedSearch.cancel();
+        results.value = [];
+        return;
+    }
+    debouncedSearch();
+}
 
 function findEquipment() {
     const query = filterByEquipName.value?.toLowerCase().trim();
 
-    if (!query || query.length < 3) {
+    if (!query || query.length < 1) {
         results.value = [];
         return;
     }
@@ -81,12 +90,15 @@ const availableValues = computed(() => {
 });
 
 const filteredEquipment = computed(() => {
-    // 1. Determine our base data pool first
-    // If user typed 3+ characters, use search results. Otherwise, use all equipment.
-    const isSearching = filterByEquipName.value && filterByEquipName.value.length >= 3;
-    const baseEquipmentPool = isSearching ? results.value : allEquipment.value;
+    const query = filterByEquipName.value?.trim() || "";
+    const isSearching = query.length >= 1;
 
-    // Guard against undefined/null base lists
+    // If searching, return search results directly (dropdowns are disabled anyway)
+    if (isSearching) {
+        return results.value;
+    }
+
+    const baseEquipmentPool = allEquipment.value;
     if (!baseEquipmentPool || baseEquipmentPool.length === 0) {
         return [];
     }
@@ -94,12 +106,10 @@ const filteredEquipment = computed(() => {
     const attr = selectedAttribute.value;
     const val = selectedValue.value;
 
-    // 2. If no dropdown attributes are selected, return the base pool directly
     if (!attr || !val) {
         return baseEquipmentPool;
     }
 
-    // 3. Otherwise, filter the base pool by the selected dropdown attributes
     return baseEquipmentPool.filter(
         equip => equip && getNestedValue(equip, attr) === val
     );
@@ -137,10 +147,6 @@ const filterOptions = [
     { path: "subCategory", label: "Weapon Type" },
     { path: "weaponType", label: "Weapon Stat" },
 ]
-
-const equipment = computed(() => {
-    return availableEquipment.value.find(item => item.id === equipmentID.value)
-})
 </script>
 
 <template>
@@ -183,7 +189,7 @@ const equipment = computed(() => {
                             <div class="select is-fullwidth">
                                 <select v-model="selectedAttribute" @change="selectedValue = ''"
                                     :disabled="filterByEquipName.length > 0">
-                                    <option value="">All Equipment</option>
+                                    <!-- <option value="">All Equipment</option> -->
                                     <option v-for="option in filterOptions" :key="option.path" :value="option.path">
                                         {{ option.label }}
                                     </option>
@@ -207,7 +213,6 @@ const equipment = computed(() => {
                                 <select v-model="selectedValue"
                                     :disabled="!selectedAttribute || filterByEquipName.length > 0"
                                     @change="equipmentID = availableEquipment[0]?.id ?? null">
-                                    <option value="">All</option>
                                     <option v-for="value in availableValues" :key="value" :value="value">
                                         {{ value }}
                                     </option>
@@ -220,7 +225,7 @@ const equipment = computed(() => {
             <br />
             <div class="container">
                 <p v-if="isLoading" class="has-text-centered">Loading equipment...</p>
-                <EquipmentList v-else :equipmentList="filteredEquipment" />
+                <EquipmentList v-else :equipmentList="availableEquipment" />
             </div>
         </section>
     </div>
