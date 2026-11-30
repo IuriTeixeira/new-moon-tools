@@ -1,8 +1,11 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import EquipmentList from "@/components/equipment/EquipmentList.vue"
 import itemService from "@/services/itemService";
 import { debounce } from "lodash";
+
+const allItems = ref([]);
+const isLoading = ref(true);
 
 const filterByEquipName = ref("");
 const results = ref([]);
@@ -10,7 +13,7 @@ const results = ref([]);
 const selectedAttribute = ref("equipType") //test value
 //const selectedValue = ref("")
 const selectedValue = ref("Weapon") //test value
-const equipmentID = ref(2383)// allEquipment.value.find((equip) => equip.id === 2383)
+const equipmentID = ref(2383)
 
 // Helper: safely read nested property values
 function getNestedValue(obj, path) {
@@ -18,8 +21,8 @@ function getNestedValue(obj, path) {
 }
 
 function isValidEquipment(item) {
-    if (item.mainCategory !== "Equipment") return false;
-    if (item.description.includes('システム処理用')) return false;
+    if (!item || item.mainCategory !== "Equipment") return false;
+    if (item.description?.includes('システム処理用')) return false;
 
     const name = item.name;
     if (name) {
@@ -32,17 +35,25 @@ function isValidEquipment(item) {
     return true;
 }
 
+onMounted(async () => {
+    try {
+        const items = await itemService.all();
+        allItems.value = items ?? [];
+    } finally {
+        isLoading.value = false;
+    }
+});
+
 const allEquipment = computed(() => {
-    return (itemService.all() ?? []).filter(isValidEquipment);
+    return allItems.value.filter(isValidEquipment);
 });
 
 // Search field stuff
 const onInput = debounce(() => {
-    findEquipment()
-}, 500
-)
+    findEquipment();
+}, 500);
 
-async function findEquipment() {
+function findEquipment() {
     const query = filterByEquipName.value?.toLowerCase().trim();
 
     if (!query || query.length < 3) {
@@ -61,13 +72,13 @@ async function findEquipment() {
 }
 
 const availableValues = computed(() => {
-    if (!selectedAttribute.value) return []
+    if (!selectedAttribute.value) return [];
 
     const values = allEquipment.value.map(equip =>
         getNestedValue(equip, selectedAttribute.value)
-    )
-    return [...new Set(values.filter(Boolean))].sort()
-})
+    );
+    return [...new Set(values.filter(Boolean))].sort();
+});
 
 const filteredEquipment = computed(() => {
     // 1. Determine our base data pool first
@@ -93,7 +104,6 @@ const filteredEquipment = computed(() => {
         equip => equip && getNestedValue(equip, attr) === val
     );
 });
-
 
 // Optimized availableEquipment that eliminates array cloning overhead
 const availableEquipment = computed(() => {
@@ -121,7 +131,6 @@ const availableEquipment = computed(() => {
         return nameA.localeCompare(nameB);
     });
 });
-
 
 const filterOptions = [
     { path: "equipType", label: "Equipment Type" },
@@ -160,8 +169,8 @@ const equipment = computed(() => {
                 <div class="column is-one-fifth">
                     <div class="field">
                         <label class="label">Search:</label>
-                        <o-field>
-                            <o-input v-model="filterByEquipName" @input="onInput"
+                        <o-field expanded>
+                            <o-input expanded v-model="filterByEquipName" @input="onInput"
                                 placeholder="Search by Equipment Name..."></o-input>
                         </o-field>
                     </div>
@@ -197,7 +206,7 @@ const equipment = computed(() => {
                             <div class="select is-fullwidth">
                                 <select v-model="selectedValue"
                                     :disabled="!selectedAttribute || filterByEquipName.length > 0"
-                                    @change="equipmentID = availableEquipment[0].id">
+                                    @change="equipmentID = availableEquipment[0]?.id ?? null">
                                     <option value="">All</option>
                                     <option v-for="value in availableValues" :key="value" :value="value">
                                         {{ value }}
@@ -210,7 +219,8 @@ const equipment = computed(() => {
             </div>
             <br />
             <div class="container">
-                <EquipmentList :equipmentList="filteredEquipment" />
+                <p v-if="isLoading" class="has-text-centered">Loading equipment...</p>
+                <EquipmentList v-else :equipmentList="filteredEquipment" />
             </div>
         </section>
     </div>

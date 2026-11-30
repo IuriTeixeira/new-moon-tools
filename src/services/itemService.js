@@ -1,39 +1,54 @@
-import items from "@/data/items.json"
 import _ from 'lodash'
 
-const storage = items;
+let cachedItems = null;
+let cachedMap = null;
+let loadPromise = null;
+
+async function loadItems() {
+    if (cachedItems) return cachedItems;
+
+    // Deduplicate concurrent requests so fetch only happens ONCE
+    if (!loadPromise) {
+        loadPromise = fetch('/data/items.json')
+            .then(res => res.json())
+            .then(data => {
+                cachedItems = data;
+                cachedMap = new Map(data.map(d => [Number(d.id), d]));
+                return data;
+            });
+    }
+    return loadPromise;
+}
 
 export default {
-
-    get(id = 0) {
+    async get(id = 0) {
         if (id != 0) {
-            let item = storage.find(i => i.id == id);
-            return item;
+            await loadItems();
+            return cachedMap.get(Number(id)) || null;
         }
-        return null
+        return null;
     },
 
-    getByName(name = '') {
-        const item = storage.find((i) => {
-            return i.name.toLowerCase() == name.toLowerCase()
-        })
-
-        return item;
+    async getByName(name = '') {
+        const items = await loadItems();
+        return items.find((i) => {
+            return i.name?.toLowerCase() == name.toLowerCase();
+        }) || null;
     },
 
-    all() {
-        return storage;
+    async all() {
+        return await loadItems();
     },
 
-    searchByName(name = '') {
+    async searchByName(name = '') {
         if (name !== '') {
-            let item = storage.filter(
+            const items = await loadItems();
+            return items.filter(
                 (i) =>
                     i.name !== null &&
                     i.name.length > 0 &&
                     i.name.toLowerCase().includes(name.toLowerCase())
-            )
-            return item;
+            );
         }
         return [];
     }
